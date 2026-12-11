@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
+set -euo pipefail 
 
 detect_system_lang() {
     local sys_lang="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
