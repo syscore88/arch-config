@@ -463,6 +463,7 @@ fi
 if ! grep -q "NoExtract = usr/share/man" /etc/pacman.conf; then
     sudo sed -i '/NoExtract = usr\/share\/cups\/doc/a NoExtract = usr/share/man/*\nNoExtract = usr/share/doc/*\nNoExtract = usr/share/info/*\nNoExtract = usr/share/gtk-doc/*\nNoExtract = usr/share/help/*' /etc/pacman.conf || true
 fi
+sudo sed -i '/^NoExtract = usr\/share\/doc\/\*$/s|$| !usr/share/doc/pkgfile/*|' /etc/pacman.conf || true
 install_pacman_pkgs cups
 
 sudo mkdir -p /etc/NetworkManager/conf.d
@@ -549,6 +550,10 @@ fi
 install_pacman_pkgs "${SYSTEM_PKGS[@]}"
 install_pacman_pkgs "${PKGS_32BIT[@]}"
 install_pacman_pkgs "${PKGS_CODECS[@]}"
+
+if pkg_installed pkgfile && [ ! -f /usr/share/doc/pkgfile/command-not-found.zsh ]; then
+    sudo pacman -S --noconfirm pkgfile || true
+fi
 
 sudo depmod -a &>/dev/null || true
 
@@ -1246,6 +1251,10 @@ show_progress 11 $TOTAL_STEPS "$MSG_PHASE_3"
 sudo systemctl enable --now geoclue.service || true
 sudo systemctl enable --now ananicy-cpp || true
 sudo systemctl enable --now fstrim.timer || true
+if command -v pkgfile &>/dev/null; then
+    sudo pkgfile -u || true
+    sudo systemctl enable --now pkgfile-update.timer || true
+fi
 sudo systemctl enable --now bluetooth || true
 echo "options btusb enable_autosuspend=0" | sudo tee /etc/modprobe.d/btusb.conf > /dev/null
 
@@ -1412,6 +1421,13 @@ if command -v zsh &>/dev/null; then
                 echo ""
                 echo "source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
                 echo "source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+            } >> ~/.zshrc
+        fi
+
+        if ! grep -q "pkgfile/command-not-found.zsh" ~/.zshrc; then
+            {
+                echo ""
+                echo "source /usr/share/doc/pkgfile/command-not-found.zsh"
             } >> ~/.zshrc
         fi
     fi
