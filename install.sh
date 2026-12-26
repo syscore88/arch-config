@@ -502,7 +502,7 @@ SYSTEM_PKGS=(
     libreoffice-fresh libreoffice-fresh-pl hunspell-pl krita
     wine-staging winetricks gamemode gamescope mangohud vkd3d
     virt-manager qemu-desktop libvirt edk2-ovmf
-    qt6-base qt6-declarative
+    qt6-base qt6-declarative pkgfile
 )
 
 PKGS_32BIT=(
